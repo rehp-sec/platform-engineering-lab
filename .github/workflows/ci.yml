@@ -1,0 +1,31 @@
+name: Verification
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest -v
+      - name: Exercise both gate outcomes
+        run: |
+          python3 gate.py healthy.json
+          for example in degraded.json unverified.json; do
+            rc=0
+            python3 gate.py "$example" || rc=$?
+            test "$rc" = 1
+          done
+      - name: Check the local play
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ansible"
+          "$RUNNER_TEMP/ansible/bin/pip" install "ansible-core>=2.18,<2.20"
+          "$RUNNER_TEMP/ansible/bin/ansible-playbook" -i localhost, preview.yml --check
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.11.4
+      - run: terraform -chdir=network init -backend=false
+      - run: terraform -chdir=network test

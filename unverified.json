@@ -1,0 +1,7 @@
+{
+  "tests_passed": true,
+  "backup_verified": false,
+  "health_check": true,
+  "error_percent": 0.2,
+  "p95_ms": 172
+}

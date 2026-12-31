@@ -1,0 +1,27 @@
+---
+- name: Review a synthetic change on the controller
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Calculate batches without talking to managed hosts
+      ansible.builtin.command:
+        argv: ["{{ ansible_playbook_python }}", "{{ playbook_dir }}/planner.py"]
+      register: proposed
+      changed_when: false
+      check_mode: false
+
+    - name: Display proposed and excluded assets
+      ansible.builtin.debug:
+        msg: "{{ proposed.stdout | from_json }}"
+
+    - name: Require at least one eligible asset
+      ansible.builtin.assert:
+        that:
+          - (proposed.stdout | from_json).waves | length > 0
+
+    - name: Evaluate the sample release report
+      ansible.builtin.command:
+        argv: ["{{ ansible_playbook_python }}", "{{ playbook_dir }}/gate.py", "{{ playbook_dir }}/healthy.json"]
+      changed_when: false
+      check_mode: false

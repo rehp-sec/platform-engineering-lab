@@ -1,0 +1,8 @@
+[
+  {"asset": "demo-01", "os": "linux",   "domain": "a", "ready": true},
+  {"asset": "demo-02", "os": "windows", "domain": "a", "ready": true},
+  {"asset": "demo-03", "os": "linux",   "domain": "b", "ready": true},
+  {"asset": "demo-04", "os": "windows", "domain": "b", "ready": false},
+  {"asset": "demo-05", "os": "linux",   "domain": "c", "ready": true},
+  {"asset": "demo-05", "os": "linux",   "domain": "c", "ready": true}
+]
